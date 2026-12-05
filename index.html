@@ -619,7 +619,10 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
       : esc(videoTitle);
     const titleBlock='<p style="text-align: justify;"><span style="font-family: arial;">'+linkedTitle+'</span></p>';
     const imageBlock='<div class="separator" style="clear: both;"><a href="'+publicationImage+'" style="display: block; padding: 1em 0px; text-align: center;"><img alt="" border="0" data-original-height="768" data-original-width="1408" src="'+mediumImage+'" style="height: auto; max-width: 100%; width: 320px;" width="320" /></a></div>';
-    return transcriptBlock+'\\n<p style="text-align: justify;"><span style="font-family: arial;"><br /></span></p>\\n'+titleBlock+'\\n'+imageBlock;
+    return transcriptBlock
+      + '<p style="text-align: justify;"><span style="font-family: arial;"><br /></span></p>'
+      + titleBlock
+      + imageBlock;
   }
 
   $('openVideo').addEventListener('click',()=>{const u=$('videoUrl').value.trim();if(!u){alert('Introduce primero el enlace del video.');return;}try{const x=new URL(u);if(!['http:','https:'].includes(x.protocol))throw 0;window.open(x.href,'_blank','noopener');}catch(e){alert('Introduce un enlace válido.');}});
