@@ -136,19 +136,16 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
       <p class="small">Admite texto copiado y archivos TXT, SRT o VTT. Se quitarán marcas de tiempo y etiquetas de subtítulos al importar.</p>
     </div>
     <div class="card">
-      <h2>3. Herramientas de texto</h2>
-      <p class="small">Aplica limpieza y formato al texto que está en el editor.</p>
+      <h2>3. Telegram</h2>
+      <p class="small">Prepara un mensaje con el formato de publicación para compartir en Telegram. Selecciona una publicación RSS y pulsa «Generar mensaje».</p>
+      <label for="telegramText">Mensaje para Telegram</label>
+      <textarea id="telegramText" style="min-height:190px" placeholder="🎬 Título de la publicación [duración]&#10;https://tv.jw.org/...&#10;Mon, 07 Dec 2026 19:47:15 +0000&#10;Watch Tower Bible and Tract Society of Pennsylvania"></textarea>
       <div class="toolbar">
-        <button class="secondary" id="cleanBtn">Limpiar marcas de tiempo</button>
-        <button class="secondary" id="spacesBtn">Corregir espacios</button>
-        <button class="secondary" id="paragraphBtn">Separar párrafos</button>
-        <button class="secondary" id="upperBtn">MAYÚSCULAS</button>
+        <button id="generateTelegram">Generar mensaje</button>
+        <button class="secondary" id="copyTelegram">Copiar mensaje</button>
+        <button class="secondary" id="clearTelegram">Limpiar</button>
       </div>
-      <label for="findText">Buscar y reemplazar</label>
-      <input id="findText" placeholder="Texto que deseas buscar">
-      <input id="replaceText" placeholder="Reemplazar por..." style="margin-top:7px">
-      <div class="toolbar"><button class="secondary" id="replaceBtn">Reemplazar todo</button></div>
-      <div class="notice">La limpieza es automática y puede requerir una revisión manual para conservar la puntuación y los párrafos originales.</div>
+      <div class="small" id="telegramStatus" aria-live="polite">El mensaje se puede editar antes de copiarlo.</div>
     </div>
   </section>
 
@@ -465,8 +462,21 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
       $('rssList').appendChild(b);
     });
   }
+  function buildTelegramMessage(item) {
+    if (!item) return '';
+    const title = String(item.title || 'Publicación JW.org').trim();
+    const duration = item.duration || durationFromTitle(title);
+    const titleWithDuration = duration && !/\[\d{1,2}:\d{2}(?::\d{2})?\]\s*$/.test(title)
+      ? `${title} [${duration}]` : title;
+    const date = String(item.date || '').trim();
+    const author = String(item.author || 'Watch Tower Bible and Tract Society of Pennsylvania').trim();
+    return `🎬 ${titleWithDuration}\n${item.link || ''}\n${date}\n${author}`.trim();
+  }
+
   function selectRssItem(item) {
     selectedRss = item;
+    $('telegramText').value = buildTelegramMessage(item);
+    $('telegramStatus').textContent = 'Mensaje preparado con la publicación seleccionada. Puedes editarlo.';
     updateLabels(item);
     $('rssMetadata').innerHTML = `
       <div class="meta-line"><strong>Título:</strong> <span class="meta-value">${esc(item.title)}</span></div>
@@ -635,6 +645,25 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
   });
   $('copyUrl').addEventListener('click',async()=>{const u=$('videoUrl').value.trim();if(!u)return alert('Introduce primero el enlace.');try{await navigator.clipboard.writeText(u);setStatus('metaStatus','Enlace copiado.');}catch(e){setStatus('metaStatus','No se pudo copiar automáticamente.');}});
   $('importBtn').addEventListener('click',()=>{const t=$('importText').value;if(!t.trim())return alert('Pega primero una transcripción.');remember();editor.value=cleanCaptions(t);updateStats();setStatus('editorStatus','Transcripción importada correctamente.');});
+  $('generateTelegram').addEventListener('click',()=>{
+    if (!selectedRss) {
+      $('telegramStatus').textContent = 'Selecciona primero una publicación en la lista RSS.';
+      return;
+    }
+    $('telegramText').value = buildTelegramMessage(selectedRss);
+    $('telegramStatus').textContent = 'Mensaje generado. Puedes editarlo antes de copiarlo.';
+  });
+  $('copyTelegram').addEventListener('click',async()=>{
+    const message=$('telegramText').value;
+    if(!message.trim()) { $('telegramStatus').textContent='No hay ningún mensaje para copiar.'; return; }
+    try { await navigator.clipboard.writeText(message); $('telegramStatus').textContent='Mensaje copiado al portapapeles.'; }
+    catch(e) { $('telegramText').focus(); $('telegramText').select(); $('telegramStatus').textContent='No se pudo copiar automáticamente. Selecciona y copia el mensaje.'; }
+  });
+  $('clearTelegram').addEventListener('click',()=>{
+    $('telegramText').value='';
+    $('telegramStatus').textContent='Mensaje de Telegram limpiado.';
+    $('telegramText').focus();
+  });
   $('clearImportText').addEventListener('click',()=>{
     $('importText').value='';
     $('importText').focus();
