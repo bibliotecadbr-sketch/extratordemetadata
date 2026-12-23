@@ -129,6 +129,7 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
       <textarea id="importText" placeholder="Pega aquí el contenido descargado..."></textarea>
       <div class="toolbar">
         <button id="importBtn">Importar al editor</button>
+        <button class="secondary" id="clearImportText">Limpiar texto</button>
         <button class="secondary" id="loadFile">Cargar archivo</button>
         <input type="file" id="fileInput" accept=".txt,.srt,.vtt,.text" hidden>
       </div>
@@ -634,6 +635,11 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
   });
   $('copyUrl').addEventListener('click',async()=>{const u=$('videoUrl').value.trim();if(!u)return alert('Introduce primero el enlace.');try{await navigator.clipboard.writeText(u);setStatus('metaStatus','Enlace copiado.');}catch(e){setStatus('metaStatus','No se pudo copiar automáticamente.');}});
   $('importBtn').addEventListener('click',()=>{const t=$('importText').value;if(!t.trim())return alert('Pega primero una transcripción.');remember();editor.value=cleanCaptions(t);updateStats();setStatus('editorStatus','Transcripción importada correctamente.');});
+  $('clearImportText').addEventListener('click',()=>{
+    $('importText').value='';
+    $('importText').focus();
+    setStatus('editorStatus','Texto del área «Importar transcripción» limpiado. El contenido del editor no se modificó.');
+  });
   $('loadFile').addEventListener('click',()=>$('fileInput').click());
   $('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('importText').value=await f.text();setStatus('metaStatus','Archivo cargado: '+f.name+'. Pulsa “Importar al editor”.');}catch(err){alert('No se pudo leer el archivo.');}e.target.value='';});
   $('cleanBtn').addEventListener('click',()=>{remember();editor.value=cleanCaptions(editor.value);updateStats();});
