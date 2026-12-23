@@ -671,11 +671,6 @@ footer{text-align:center;color:var(--muted);font-size:12px;padding:12px}
   });
   $('loadFile').addEventListener('click',()=>$('fileInput').click());
   $('fileInput').addEventListener('change',async e=>{const f=e.target.files[0];if(!f)return;try{$('importText').value=await f.text();setStatus('metaStatus','Archivo cargado: '+f.name+'. Pulsa “Importar al editor”.');}catch(err){alert('No se pudo leer el archivo.');}e.target.value='';});
-  $('cleanBtn').addEventListener('click',()=>{remember();editor.value=cleanCaptions(editor.value);updateStats();});
-  $('spacesBtn').addEventListener('click',()=>{remember();editor.value=editor.value.replace(/[ \t]+/g,' ').replace(/ *([,.;:!?])/g,'$1').replace(/([,.;:!?])([^\s\n])/g,'$1 $2').replace(/\n{3,}/g,'\n\n').trim();updateStats();});
-  $('paragraphBtn').addEventListener('click',()=>{remember();editor.value=editor.value.replace(/([.!?])\s+(?=[A-ZÁÉÍÓÚÑ¿¡])/g,'$1\n\n');updateStats();});
-  $('upperBtn').addEventListener('click',()=>{remember();editor.value=editor.value.toLocaleUpperCase('es');updateStats();});
-  $('replaceBtn').addEventListener('click',()=>{const f=$('findText').value;if(!f)return alert('Escribe el texto que deseas buscar.');remember();const escaped=f.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');editor.value=editor.value.replace(new RegExp(escaped,'g'),$('replaceText').value);updateStats();});
   $('undoBtn').addEventListener('click',()=>{if(previousText==='')return;const current=editor.value;editor.value=previousText;previousText=current;updateStats();});
   $('selectAllBtn').addEventListener('click',()=>{editor.focus();editor.select();});
   $('copyTextBtn').addEventListener('click',async()=>{try{await navigator.clipboard.writeText(editor.value);setStatus('editorStatus','Texto copiado al portapapeles.');}catch(e){editor.select();setStatus('editorStatus','Selecciona y copia el texto manualmente.');}});
